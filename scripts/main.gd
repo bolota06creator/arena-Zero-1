@@ -160,9 +160,9 @@ func _on_player_attack(attack_name: String) -> void:
 		rival.take_hit(player.get_attack_damage(attack_name))
 
 func _update_cpu(delta: float) -> void:
-	var distance := rival.global_position.distance_to(player.global_position)
+	var distance: float = rival.global_position.distance_to(player.global_position)
 	if distance > 1.8:
-		var direction := (player.global_position - rival.global_position).normalized()
+		var direction: Vector3 = (player.global_position - rival.global_position).normalized()
 		rival.position += Vector3(direction.x, 0, 0) * delta * 1.15
 	elif rival.attack_cooldown <= 0.0 and not rival.is_defending:
 		rival.perform_attack("punch_right")

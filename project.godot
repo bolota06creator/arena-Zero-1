@@ -1,29 +1,92 @@
 ; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
+
 config/name="Arena Zero"
 run/main_scene="res://scenes/main.tscn"
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]
+
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 
+[input]
+
+move_left={
+"deadzone": 0.2,
+"events": [{
+"physical_keycode": 65,
+"type": "InputEventKey"
+}]
+}
+move_right={
+"deadzone": 0.2,
+"events": [{
+"physical_keycode": 68,
+"type": "InputEventKey"
+}]
+}
+move_forward={
+"deadzone": 0.2,
+"events": [{
+"physical_keycode": 87,
+"type": "InputEventKey"
+}]
+}
+move_back={
+"deadzone": 0.2,
+"events": [{
+"physical_keycode": 83,
+"type": "InputEventKey"
+}]
+}
+punch_left={
+"deadzone": 0.2,
+"events": [{
+"physical_keycode": 74,
+"type": "InputEventKey"
+}]
+}
+punch_right={
+"deadzone": 0.2,
+"events": [{
+"physical_keycode": 75,
+"type": "InputEventKey"
+}]
+}
+kick_left={
+"deadzone": 0.2,
+"events": [{
+"physical_keycode": 85,
+"type": "InputEventKey"
+}]
+}
+kick_right={
+"deadzone": 0.2,
+"events": [{
+"physical_keycode": 73,
+"type": "InputEventKey"
+}]
+}
+
 [rendering]
+
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.025, 0.03, 0.055, 1)
-
-[input]
-move_left={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":65}]}
-move_right={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":68}]}
-move_forward={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":87}]}
-move_back={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":83}]}
-punch_left={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":74}]}
-punch_right={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":75}]}
-kick_left={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":85}]}
-kick_right={"deadzone":0.2,"events":[{"type":"InputEventKey","physical_keycode":73}]}
