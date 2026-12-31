@@ -9,6 +9,7 @@ var held_attacks := {"punch_left": false, "punch_right": false, "kick_left": fal
 var combo_consumed := {"punch": false, "kick": false}
 var defense_mode := "directional"
 var attack_buttons := {}
+var restart_button: Button
 
 func _ready() -> void:
 	_build_dpad()
@@ -21,7 +22,7 @@ func _style_button(button: Button, color: Color, font_size := 18) -> void:
 	button.add_theme_font_size_override("font_size", font_size)
 	button.add_theme_color_override("font_color", Color.WHITE)
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = color
+	normal.bg_color = color.darkened(0.15)
 	normal.border_color = color.lightened(0.45)
 	normal.set_border_width_all(2)
 	normal.corner_radius_top_left = 22
@@ -34,11 +35,11 @@ func _style_button(button: Button, color: Color, font_size := 18) -> void:
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("hover", normal)
 
-func _add_button(parent: Control, text_value: String, pos: Vector2, color: Color, action: String, size := Vector2(76, 66)) -> Button:
+func _add_button(parent: Control, text_value: String, pos: Vector2, color: Color, action: String, button_size := Vector2(76, 66)) -> Button:
 	var button := Button.new()
 	button.text = text_value
 	button.position = pos
-	button.custom_minimum_size = size
+	button.custom_minimum_size = button_size
 	button.size = size
 	_style_button(button, color)
 	parent.add_child(button)
@@ -106,7 +107,7 @@ func _attack_down(action: String) -> void:
 			command.emit("kick_pair")
 
 func _attack_up(action: String) -> void:
-	var is_pair_consumed := combo_consumed["punch"] if action.begins_with("punch") else combo_consumed["kick"]
+	var is_pair_consumed: bool = bool(combo_consumed["punch"] if action.begins_with("punch") else combo_consumed["kick"])
 	if not is_pair_consumed:
 		command.emit(action)
 	held_attacks[action] = false

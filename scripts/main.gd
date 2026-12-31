@@ -9,7 +9,8 @@ var status_label: Label
 var player_health_bar: ProgressBar
 var rival_health_bar: ProgressBar
 var defense_mode := "directional" # directional, button, both
-
+var round_over := false
+var round_timer := 5.0
 func _ready() -> void:
 	_build_arena()
 	player = _make_fighter("PLAYER", Color(0.12, 0.48, 0.95), Vector3(-2.0, 0.0, 0.0), true)
@@ -22,10 +23,40 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(rival):
 		return
+
+	if round_over:
+		round_timer -= delta
+		if round_timer <= 0.0:
+			_restart_round()
+		return
+
 	_update_cpu(delta)
 	player.face_toward(rival.global_position)
 	rival.face_toward(player.global_position)
 	_update_health()
+
+func _restart_round() -> void:
+	round_over = false
+	round_timer = 5.0
+
+	player.health = 100.0
+	rival.health = 100.0
+
+	player.position = Vector3(-2.0, 0.0, 0.0)
+	rival.position = Vector3(2.0, 0.0, 0.0)
+
+	player.attack_cooldown = 0.0
+	rival.attack_cooldown = 0.0
+	player.attack_flash = 0.0
+	rival.attack_flash = 0.0
+
+	player.set_mobile_move(Vector2.ZERO)
+	player.set_button_defending(false)
+	player.dash_timer = 0.0
+	rival.dash_timer = 0.0
+
+	_update_health()
+	status_label.text = "NOVO ROUND!"
 
 func _build_arena() -> void:
 	var floor_mesh := MeshInstance3D.new()
@@ -53,7 +84,7 @@ func _build_arena() -> void:
 	add_child(light)
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 6.4, 10.5)
-	camera.look_at(Vector3(0, 1.0, 0), Vector3.UP)
+	camera.look_at_from_position(Vector3(0, 6.4, 10.5), Vector3(0, 1.0, 0), Vector3.UP)
 	camera.current = true
 	add_child(camera)
 	for x in [-7.0, 7.0]:
@@ -173,8 +204,17 @@ func _update_health(_unused = null) -> void:
 	if is_instance_valid(player) and is_instance_valid(rival):
 		player_health_bar.value = player.health
 		rival_health_bar.value = rival.health
-
+		if player.health <= 0:
+			_finish_round(false)
+		elif rival.health <= 0:
+			_finish_round(true)
 func _on_defense_mode_changed(mode: String) -> void:
 	defense_mode = mode
 	player.set_defense_mode(mode)
 	status_label.text = "DEFESA: " + mode.to_upper()
+func _finish_round(player_won: bool) -> void:
+	if round_over:
+		return
+	round_over = true
+	status_label.text = "VITÓRIA!" if player_won else "DERROTA!"
+	round_timer = 5.0
