@@ -6,6 +6,7 @@ const ControlsScript = preload("res://scripts/mobile_controls.gd")
 var player
 var rival
 var status_label: Label
+var result_subtitle: Label
 var player_health_bar: ProgressBar
 var rival_health_bar: ProgressBar
 var defense_mode := "directional" # directional, button, both
@@ -56,7 +57,9 @@ func _restart_round() -> void:
 	rival.dash_timer = 0.0
 
 	_update_health()
-	status_label.text = "NOVO ROUND!"
+	status_label.text = ""
+	result_subtitle.text = ""
+	result_subtitle.hide()
 
 func _build_arena() -> void:
 	var floor_mesh := MeshInstance3D.new()
@@ -130,20 +133,34 @@ func _build_hud() -> void:
 	top.add_child(timer)
 	top.add_child(rival_health_bar)
 	status_label = Label.new()
-	status_label.anchor_left = 0.35
-	status_label.anchor_right = 0.65
+	status_label.anchor_left = 0.25
+	status_label.anchor_right = 0.75
 	status_label.anchor_top = 0.14
+	status_label.anchor_bottom = 0.14
+	status_label.offset_bottom = 60
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_font_size_override("font_size", 18)
-	status_label.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
+	status_label.add_theme_font_size_override("font_size", 42)
+	status_label.add_theme_color_override("font_color", Color.WHITE)
 	root.add_child(status_label)
+	result_subtitle = Label.new()
+	result_subtitle.anchor_left = 0.25
+	result_subtitle.anchor_right = 0.75
+	result_subtitle.anchor_top = 0.14
+	result_subtitle.anchor_bottom = 0.14
+	result_subtitle.offset_top = 60
+	result_subtitle.offset_bottom = 100
+	result_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	result_subtitle.add_theme_font_size_override("font_size", 24)
+	result_subtitle.add_theme_color_override("font_color", Color.WHITE)
+	root.add_child(result_subtitle)
+	result_subtitle.hide()
 	var controls = ControlsScript.new()
 	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(controls)
 	controls.command.connect(_on_mobile_command)
 	controls.move_vector.connect(_on_mobile_move)
 	controls.defense_mode_changed.connect(_on_defense_mode_changed)
-	status_label.text = "DEFESA: DIRECIONAL  |  WASD / J K U I"
+	status_label.text = ""
 
 func _make_health_bar(tint: Color) -> ProgressBar:
 	var bar := ProgressBar.new()
@@ -186,7 +203,7 @@ func _on_mobile_command(command: String) -> void:
 		"dash": player.start_dash()
 
 func _on_player_attack(attack_name: String) -> void:
-	status_label.text = "COMANDO: " + attack_name.to_upper().replace("_", " ")
+	pass
 	if player.global_position.distance_to(rival.global_position) < 2.5:
 		rival.take_hit(player.get_attack_damage(attack_name))
 
@@ -211,10 +228,12 @@ func _update_health(_unused = null) -> void:
 func _on_defense_mode_changed(mode: String) -> void:
 	defense_mode = mode
 	player.set_defense_mode(mode)
-	status_label.text = "DEFESA: " + mode.to_upper()
+	pass
 func _finish_round(player_won: bool) -> void:
 	if round_over:
 		return
 	round_over = true
-	status_label.text = "VITÓRIA!" if player_won else "DERROTA!"
+	status_label.text = "VITÓRIA" if player_won else "DERROTA"
+	result_subtitle.text = "Você venceu" if player_won else "Você perdeu"
+	result_subtitle.show()
 	round_timer = 5.0

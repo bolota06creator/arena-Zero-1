@@ -15,6 +15,12 @@ var defense_mode := "directional"
 var is_defending := false
 var dash_timer := 0.0
 var facing_sign := 1.0
+var vertical_velocity := 0.0
+var is_jumping := false
+var jump_forward_speed := 0.0
+var jump_backward_speed := 0.0
+const JUMP_FORCE := 7.5
+const GRAVITY := 20.0
 
 func _ready() -> void:
 	var capsule := MeshInstance3D.new()
@@ -42,10 +48,25 @@ func _process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	attack_flash = maxf(0.0, attack_flash - delta)
 	dash_timer = maxf(0.0, dash_timer - delta)
+
+	if is_jumping:
+		vertical_velocity -= GRAVITY * delta
+		position.y += vertical_velocity * delta
+		position.x += jump_forward_speed * delta
+		position.x = clampf(position.x, -7.5, 7.5)
+
+		if position.y <= 0.0:
+			position.y = 0.0
+			vertical_velocity = 0.0
+			is_jumping = false
+			jump_forward_speed = 0.0
 	var move := mobile_move
+	if is_jumping:
+		move.y = 0.0
 	if is_player:
 		move.x += Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
-		move.y += Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
+		if not is_jumping:
+			move.y += Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
 		if Input.is_action_just_pressed("punch_left"):
 			perform_attack("punch_left")
 		if Input.is_action_just_pressed("punch_right"):
@@ -58,12 +79,24 @@ func _process(delta: float) -> void:
 		is_defending = button_defending if defense_mode == "button" else directional_defense if defense_mode == "directional" else (button_defending or directional_defense)
 		if dash_timer > 0.0:
 			move.x = facing_sign * 1.8
-		position += Vector3(move.x, 0, move.y).normalized() * delta * (4.2 if dash_timer <= 0.0 else 8.0)
-		position.x = clampf(position.x, -7.5, 7.5)
-		position.z = clampf(position.z, -4.0, 4.0)
+		if not is_jumping:
+			position += Vector3(move.x, 0, move.y).normalized() * delta * (4.2 if dash_timer <= 0.0 else 8.0)
+			position.x = clampf(position.x, -7.5, 7.5)
+			position.z = clampf(position.z, -4.0, 4.0)
 
 func set_mobile_move(value: Vector2) -> void:
+	var was_up := mobile_move.y < -0.5
+	var is_up := value.y < -0.5
 	mobile_move = value
+	if is_player and is_up and not was_up and not is_jumping:
+		start_jump(value.x)
+
+func start_jump(horizontal_direction: float = 0.0) -> void:
+	if is_jumping:
+		return
+	is_jumping = true
+	vertical_velocity = JUMP_FORCE
+	jump_forward_speed = signf(horizontal_direction) * 4.0 if absf(horizontal_direction) > 0.5 else 0.0
 
 func set_defense_mode(mode: String) -> void:
 	defense_mode = mode
