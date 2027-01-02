@@ -1,0 +1,42 @@
+name: Arena Zero - Automacao
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar-projeto:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+
+      - name: Verificar referencias
+        run: python arena_check.py
+
+      - name: Executar testes
+        run: python arena_tests.py
+
+      - name: Importar e analisar projeto Godot
+        run: godot --headless --editor --path . --quit
+
+      - name: Testar inicializacao do jogo
+        run: godot --headless --path . --quit-after 120
