@@ -6,6 +6,7 @@ signal health_changed(value: float)
 var display_name := "FIGHTER"
 var fighter_color := Color.DODGER_BLUE
 var is_player := false
+var opponent: Node3D
 var health := 100.0
 var attack_cooldown := 0.0
 var attack_flash := 0.0
@@ -83,6 +84,38 @@ func _process(delta: float) -> void:
 			position += Vector3(move.x, 0, move.y).normalized() * delta * (4.2 if dash_timer <= 0.0 else 8.0)
 			position.x = clampf(position.x, -7.5, 7.5)
 			position.z = clampf(position.z, -4.0, 4.0)
+
+	_resolve_fighter_overlap()
+
+func _resolve_fighter_overlap() -> void:
+	if not is_player or not is_instance_valid(opponent):
+		return
+
+	var offset := Vector2(
+		global_position.x - opponent.global_position.x,
+		global_position.z - opponent.global_position.z
+	)
+	var distance := offset.length()
+	var minimum_separation := 0.95
+
+	if distance >= minimum_separation:
+		return
+
+	var direction := offset.normalized()
+	if distance < 0.001:
+		direction = Vector2(-1.0, 0.0)
+
+	var correction := direction * ((minimum_separation - distance) * 0.5)
+	var own_position := global_position
+	var opponent_position := opponent.global_position
+
+	own_position.x = clampf(own_position.x + correction.x, -7.5, 7.5)
+	own_position.z = clampf(own_position.z + correction.y, -4.0, 4.0)
+	opponent_position.x = clampf(opponent_position.x - correction.x, -7.5, 7.5)
+	opponent_position.z = clampf(opponent_position.z - correction.y, -4.0, 4.0)
+
+	global_position = own_position
+	opponent.global_position = opponent_position
 
 func set_mobile_move(value: Vector2) -> void:
 	var was_up := mobile_move.y < -0.5

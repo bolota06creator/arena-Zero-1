@@ -16,6 +16,8 @@ func _ready() -> void:
 	_build_arena()
 	player = _make_fighter("PLAYER", Color(0.12, 0.48, 0.95), Vector3(-2.0, 0.0, 0.0), true)
 	rival = _make_fighter("CPU", Color(0.85, 0.18, 0.28), Vector3(2.0, 0.0, 0.0), false)
+	player.opponent = rival
+	rival.opponent = player
 	_build_hud()
 	player.attack_started.connect(_on_player_attack)
 	rival.attack_started.connect(_on_rival_attack)
