@@ -18,6 +18,7 @@ func _ready() -> void:
 	rival = _make_fighter("CPU", Color(0.85, 0.18, 0.28), Vector3(2.0, 0.0, 0.0), false)
 	_build_hud()
 	player.attack_started.connect(_on_player_attack)
+	rival.attack_started.connect(_on_rival_attack)
 	player.health_changed.connect(_update_health)
 	rival.health_changed.connect(_update_health)
 
@@ -203,9 +204,12 @@ func _on_mobile_command(command: String) -> void:
 		"dash": player.start_dash()
 
 func _on_player_attack(attack_name: String) -> void:
-	pass
 	if player.global_position.distance_to(rival.global_position) < 2.5:
 		rival.take_hit(player.get_attack_damage(attack_name))
+
+func _on_rival_attack(attack_name: String) -> void:
+	if rival.global_position.distance_to(player.global_position) < 2.5:
+		player.take_hit(rival.get_attack_damage(attack_name))
 
 func _update_cpu(delta: float) -> void:
 	var distance: float = rival.global_position.distance_to(player.global_position)
@@ -214,8 +218,6 @@ func _update_cpu(delta: float) -> void:
 		rival.position += Vector3(direction.x, 0, 0) * delta * 1.15
 	elif rival.attack_cooldown <= 0.0 and not rival.is_defending:
 		rival.perform_attack("punch_right")
-		if distance < 2.25 and not player.is_defending:
-			player.take_hit(5)
 
 func _update_health(_unused = null) -> void:
 	if is_instance_valid(player) and is_instance_valid(rival):
